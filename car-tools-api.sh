@@ -15,6 +15,7 @@ GROUPED=$BASE/apply_realcar_grouped.sh
 VNC_SH=$BASE/vnc_bind_lan.sh
 SSH_SH=$BASE/restore_2222.sh
 USS_INJECT_SH=$BASE/uss_inject_start.sh
+USS_STATE=$BASE/car-tools-ussinject.state
 USS_ASSET=/usr/tesla/UI/assets/ap_visualization.zip
 LOG_FILE=$BASE/car-tools-api.log
 PATCH_GROUPS="theater allgear webcam otahide vent intro smartsummon norestart autoshift"
@@ -26,7 +27,34 @@ alist(){ echo "$1"; }
 jesc(){ printf '%s' "$1" | tr '\n\r' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
 now(){ date '+%F %T'; }
 alog(){ echo "[$(now)] $*" >> "$LOG_FILE"; }
-local_dv(){ /usr/local/bin/get-local-dv CenterDisplay "$1" 2>/dev/null | sed -n "s/^.*'\([^']*\)'.*$/\1/p" | head -1; }
+TMO_BIN=""
+command -v timeout >/dev/null 2>&1 && TMO_BIN="timeout 0.6"
+# 带超时执行命令；退出码 124 表示超时（休眠唤醒瞬间 DV 总线可能无响应，避免接口卡死）
+bounded(){
+    if [ -n "$TMO_BIN" ]; then
+        $TMO_BIN "$@"
+        return $?
+    fi
+    local tmp="/tmp/.ctdv.$$.$RANDOM" pid n=0
+    "$@" >"$tmp" 2>/dev/null &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        n=$((n+1))
+        if [ "$n" -ge 12 ]; then
+            kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            rm -f "$tmp"; return 124
+        fi
+        sleep 0.05
+    done
+    wait "$pid" 2>/dev/null; local rc=$?
+    cat "$tmp" 2>/dev/null; rm -f "$tmp"
+    return $rc
+}
+local_dv(){
+    local out
+    out=$(bounded /usr/local/bin/get-local-dv CenterDisplay "$1") || return $?
+    printf '%s\n' "$out" | sed -n "s/^.*'\([^']*\)'.*$/\1/p" | head -1
+}
 json_num(){ case "$1" in ''|*[!0-9.]*) printf 'null';; *) printf '%s' "$1";; esac; }
 ldv_field(){ printf '%s\n' "$1" | grep -m1 "^$2," | cut -d, -f2-; }
 
@@ -64,7 +92,7 @@ status_json(){
     fi
     grok_ok=true
     for dv in $GROK_DVS; do
-        /usr/local/bin/ldvs 2>/dev/null | grep -qE "^${dv},true$" || grok_ok=false
+        bounded /usr/local/bin/ldvs 2>/dev/null | grep -qE "^${dv},true$" || grok_ok=false
     done
     /bin/pgrep -x allplay-rootd >/dev/null 2>&1 || /bin/pgrep -x carplay-allplay >/dev/null 2>&1 && allplay_ok=true || allplay_ok=false
     /bin/pgrep -x QtCar >/dev/null 2>&1 && qtcar_ok=true || qtcar_ok=false
@@ -98,16 +126,29 @@ status_json(){
 # 只读 10 路 USS 逐探头厘米值（com.tesla.CenterDisplay /LocalDataValue），
 # 与 GUI_useVisionParkAssist 纯视觉 3D 并存；不改任何 .so / DV 生产链路
 uss_json(){
-    local LD="" ALL="" k raw v ust vis front back vstat gear active mode
-    LD=$(/usr/local/bin/ldvs 2>/dev/null)
+    local LD="" ALL="" k raw v ust vis front back vstat gear active mode stalled rc
+    LD=$(bounded /usr/local/bin/ldvs 2>/dev/null)
     # 直接跟随原厂 10 路 PARK_USS_*：有效值返回原值，无数据返回 null（前端/车模自动隐藏）
+    # 休眠时期 DV 无响应：首个探头 0.6s 超时后剩余探针直接返回 null，不让 HTTP 请求卡住
+    stalled=0
     for k in $USS_KEYS; do
-        raw=$(local_dv "PARK_USS_$k")
+        if [ "$stalled" = "0" ]; then
+            raw=$(local_dv "PARK_USS_$k"); rc=$?
+            if [ "$rc" = "124" ]; then stalled=1; raw=""; fi
+        else
+            raw=""
+        fi
         case "$raw" in ''|'<invalid>'|*[!0-9.]*) v=null;; *) v="$raw";; esac
         ALL="${ALL}\"${k}\":$v,"
     done
     ALL="${ALL%,}"
-    ust=$(local_dv PARK_USS_status); [ -n "$ust" ] || ust=Unknown
+    if [ "$stalled" = "0" ]; then
+        ust=$(local_dv PARK_USS_status); rc=$?
+        [ "$rc" = "124" ] && ust=""
+    else
+        ust=""
+    fi
+    [ -n "$ust" ] || ust=Unknown
     vis=$(ldv_field "$LD" GUI_useVisionParkAssist)
     front=$(ldv_field "$LD" PARK_AP_RUBBERBAND_front)
     back=$(ldv_field "$LD" PARK_AP_RUBBERBAND_back)
@@ -154,8 +195,14 @@ switch_service(){
             # 零 .so 改动：bind-mount 注入包 + 18801 数据服务；仅重启 apviz，不碰 QtCar / AllPlay / 补丁
             if [ "$on" = true ]; then
                 out=$(sh "$USS_INJECT_SH" 2>&1); rc=$?
-                [ "$rc" = 0 ] && msg="全向超声波雷达已开启（原厂车模 10 路真实厘米值 · 纯视觉模式同屏）" || { ok=false; msg="$out"; }
+                if [ "$rc" = 0 ]; then
+                    echo on > "$USS_STATE" 2>/dev/null
+                    msg="全向超声波雷达已开启（原厂车模 10 路真实厘米值 · 纯视觉模式同屏）"
+                else
+                    ok=false; msg="$out"
+                fi
             else
+                echo off > "$USS_STATE" 2>/dev/null
                 umount -l "$USS_ASSET" 2>/dev/null
                 for pid in $(/bin/pgrep -f 'TCP-LISTEN:18801,bind=127.0.0.1' 2>/dev/null); do kill "$pid" 2>/dev/null; done
                 sv down apviz; sleep 1; sv up apviz
