@@ -55,14 +55,22 @@
   .sw.on:active .knob{transform:translateX(27px)}
   .sw.locked{opacity:.45;cursor:not-allowed}
 
-  /* patch list */
+  /* patch list (compact tiles, name only) */
   .patch-card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-  .patch-top{padding:18px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--card2)}
-  .patch-top .t{font-size:17px;font-weight:650}
-  .patch-item{padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid #22262d}
-  .patch-item:last-child{border-bottom:none}
-  .patch-item .n{font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:9px}
-  .patch-item .d{font-size:12.5px;color:var(--dim);margin-top:5px;line-height:1.5}
+  .patch-top{padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:flex-end;gap:10px;background:var(--card2)}
+  .patch-top .t{display:none}
+  .patch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}
+  .patch-item{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#15181d;border:1px solid #242a32;border-radius:10px;min-width:0}
+  .patch-item>div:first-child{min-width:0}
+  .patch-item .n{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .patch-item .d,.patch-item .cnt{display:none}
+  .patch-item .sw{width:46px;height:26px}
+  .patch-item .sw .knob{top:3px;left:3px;width:20px;height:20px}
+  .patch-item .sw.on .knob{transform:translateX(20px)}
+  .patch-item .sw:active .knob{width:22px}
+  .patch-item .sw.on:active .knob{transform:translateX(18px)}
+  @media (max-width:900px){.patch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.patch-grid{grid-template-columns:1fr}}
   .cnt{font-size:11px;padding:2px 8px;border-radius:5px;background:#282e37;color:#b6bec9;font-family:Consolas,monospace}
   .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
   .btn{padding:11px 20px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:14px;font-weight:600;cursor:pointer;transition:.16s}
@@ -195,9 +203,9 @@
     <div class="sechead"><h2>功能补丁 <span class="tag ok">逐字节 orig_bytes 校验</span></h2><span class="hint">每项独立启停 · 按所选组合重建副本并 bind-mount · 不触碰 AllPlay overlay</span></div>
     <div class="patch-card">
       <div class="patch-top">
-        <div class="t">全向超声波雷达 · SSH / VNC / Grok 置顶（即时生效，不进草稿）+ 59 点 9 组（含「修改配置不重启」）</div>
         <div style="display:flex;gap:10px;align-items:center"><span id="draftHint" style="font-size:12px;color:#9aa6b8"></span><button class="btn sm" id="btnAllOn">全选</button><button class="btn sm" id="btnAllOff">全关</button></div>
       </div>
+      <div class="patch-grid">
       <div class="patch-item" data-id="ussinject">
         <div><div class="n">全向超声波雷达 <span class="cnt">零 .so · 即时生效</span></div><div class="d">原厂车模水平面 10 路真实 USS 方向光束与数字标签，纯视觉 3D 泊车同屏显示；<b>直接跟随原厂 USS 数据：有值即显示、无值自动隐藏</b>，不附加档位/车速门控；仅重启 apviz，不重启 QtCar / AllPlay / 59 点补丁。</div></div>
         <div class="sw"></div>
@@ -258,6 +266,7 @@
         <div><div class="n">自动换挡 <span class="cnt">4 点 · GUI / VAPI</span> <span class="cnt" style="color:var(--amber);background:#3a2b16">仅放开开关 · 待 OTA</span></div><div class="d">auto_shift：GUI 2 处 + VAPI 2 处自动换挡能力恒真（来源 ZZctines/tesla-infoz-drive-modes-tlssc；偏移 G@63861024、G@63861072、V@7559456、V@7559504 已按原厂基线逐字节核对）<b style="color:var(--amber)">；实车说明：当前 2026.26.200.11(CN) 固件下仅让中控「控制 → 动态」出现「自动换挡」开关，底层 SmartShiftManager 硬件/配置依赖未满足（primed:false），系安全带踩刹车不会自动挂挡，待官方 OTA 支持后生效</b></div></div>
         <div class="sw"></div>
       </div>
+      </div><!-- /patch-grid -->
       <div style="padding:16px 24px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
         <div class="meta" style="margin:0;flex:1;min-width:300px">当前挂载：4 处 bind-mount（libQtCarGUI / VAPI / Utils / QtCarServer）<br>原始基线：00_OriginalSO/original/ · 校验：逐点 orig_bytes 不一致即中止<br>勾选字节补丁仅暂存为本地草稿，<b>点「应用更改」后才会写入保存并重建一次</b>（重启 qtcar 约 15 秒）；点「撤销草稿」可放弃未保存的勾选。全向超声波雷达 / SSH / VNC / Grok 为即时生效项，不进草稿、不受全选全关影响、不重启中控</div>
         <div class="actions" style="margin:0"><button class="btn primary" id="btnApplyPatch">应用更改</button><button class="btn" id="btnDiscardDraft">撤销草稿</button><button class="btn danger" id="btnRevertPatch">还原原厂</button></div>
@@ -424,6 +433,15 @@
 (function(){
   var SEL = new Set();          // JS state driven, avoid flaky touch checkboxes
   var lastTap = {};             // 600ms debounce per switch
+  // 功能补丁开关：仅显示名称，补齐滑块 knob；完整说明挂到 title 供悬停查看
+  document.querySelectorAll('.patch-item').forEach(function(it){
+    var sw = it.querySelector('.sw');
+    if(sw && !sw.querySelector('.knob')){
+      var k = document.createElement('div'); k.className = 'knob'; sw.appendChild(k);
+    }
+    var nm = it.querySelector('.n'), ds = it.querySelector('.d');
+    if(nm) it.title = nm.textContent.replace(/\s+/g,' ').trim() + (ds ? '：' + ds.textContent.replace(/\s+/g,' ').trim() : '');
+  });
   var API_ON = false;           // 连上车机 car-tools-api.py 后自动切为实时模式
   function api(path, obj){
     var opt = obj ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)} : {};
