@@ -203,7 +203,7 @@
         <div class="sw"></div>
       </div>
       <div class="patch-item" data-id="ssh">
-        <div><div class="n">SSH 远程终端 <span class="cnt">2222 · 即时生效</span></div><div class="d">恢复 sshd_tesla 监听 0.0.0.0:2222 并放行 192.168.0.0/24；配置 /home/tesla/.ssh/sshd_tesla.conf · id_tesla 密钥。</div></div>
+        <div><div class="n">SSH 远程终端 <span class="cnt">2222 · 即时生效</span></div><div class="d">恢复 sshd_tesla 监听 0.0.0.0:2222 并放行 192.168.0.0/24；配置 /home/tesla/.ssh/sshd_tesla.conf · id_ed25519 密钥。</div></div>
         <div class="sw"></div>
       </div>
       <div class="patch-item" data-id="vnc">
@@ -286,7 +286,7 @@
         <div class="row">
           <div><div class="cname">SSH 远程终端 <span class="tag ok">2222</span></div></div>
         </div>
-        <div class="meta" id="sshMeta">状态：运行中 · 0.0.0.0:2222 LISTEN<br>配置：/home/tesla/.ssh/sshd_tesla.conf · id_tesla 密钥 · iptables 放行 192.168.0.0/24</div>
+        <div class="meta" id="sshMeta">状态：运行中 · 0.0.0.0:2222 LISTEN<br>配置：/home/tesla/.ssh/sshd_tesla.conf · id_ed25519 密钥 · iptables 放行 192.168.0.0/24</div>
         <div class="actions"><button class="btn primary sm" id="btnStartSsh">开启 / 恢复 SSH</button><button class="btn sm" id="btnStopSsh">停止 SSH</button></div>
       </div>
 
@@ -813,7 +813,7 @@
   };
   document.getElementById('btnStartSsh').onclick = function(){
     confirmBox('开启 / 恢复 SSH','在车机执行 sh /home/tesla/restore_2222.sh：确保 sshd 监听 0.0.0.0:2222 并放行局域网访问 2222。','原厂 22 端口与 AllPlay 不受影响。',function(){
-      remoteSwitch('ssh', true, 'sh /home/tesla/restore_2222.sh · 2222 LISTEN · id_tesla');
+      remoteSwitch('ssh', true, 'sh /home/tesla/restore_2222.sh · 2222 LISTEN · id_ed25519');
     });
   };
   document.getElementById('btnStopSsh').onclick = function(){
