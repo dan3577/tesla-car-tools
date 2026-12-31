@@ -141,6 +141,9 @@ A：在功能补丁页关闭全部补丁组并「应用更改」以恢复原厂 
 **Q15：车辆休眠唤醒后，雷达读数不刷新 / 页面像卡住了？**
 A：车辆休眠时原厂 DV 总线会短暂无响应。新版脚本对每次 `get-local-dv` / `ldvs` 都加了 0.6s 超时：首路超时后其余探头直接返回 `null`（页面不再卡死），并保持 4Hz 轮询，唤醒后自动恢复实时值；车模端超过 1.5s 收不到新帧会清空陈旧光束与标签，不会留下残影。`vnc_watchdog.sh` 同时负责保活 18801 数据流与注入包 bind-mount（需 `/home/tesla/car-tools-ussinject.state` 为 `on`，在首页开关一次即写入）。
 
+**Q16：车辆休眠唤醒后，车机工具 App 打不开、提示「无法访问」？**
+A：这不是车辆 IP 问题——App 访问的是本机回环 `http://127.0.0.1:8800/`，和车机局域网/外网地址无关。休眠唤醒后 `chromium-nointernet` netns 可能被重建（`lo` 被复位为 DOWN）或 netns 内的 `socat` 桥接进程丢失，导致 8800 无监听（或监听但后端 socket 失效），Chromium 直接报「无法访问」；另外旧版 API 读取 DV 无超时会卡住页面（见 Q15）。新版 `car-tools-start.sh` 每次执行都会：① 确保 netns 内 `lo` 为 UP；② 用 1.5s 超时探测 `http://127.0.0.1:8800/index.html`，失败则清理残留监听并重建 API Unix socket / `socat` 桥接；由 `vnc_watchdog.sh` 与 `revwatch.sh` 每 15s / 每 3s 双保险调用。更新后如仍遇到，可手动执行 `sh /home/tesla/car-tools-start.sh` 并查看 `/home/tesla/car-tools-api.log`。
+
 ## 隐私说明
 
 本仓库不含任何私钥、VNC 密码、车辆识别信息、设备名、账号、手机号或原厂专有二进制文件。界面中的 VNC 访问码为占位符 `CHANGE_ME_NOW`，脚本中的内网地址（如 `192.168.0.2`）仅为示例，请按实际网络调整。
