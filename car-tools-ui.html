@@ -20,7 +20,20 @@
   .brand{display:flex;align-items:center;gap:18px}
   .logo{width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,var(--red),#a30d24);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:-1px}
   .brand h1{font-size:29px;font-weight:650;letter-spacing:.5px}
+  .brand .ttlrow{display:flex;align-items:center;gap:12px;flex-wrap:nowrap}
+  .ghlink{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:#9aa6b8;font-size:12px;font-weight:600;text-decoration:none;white-space:nowrap;transition:border-color .15s,color .15s}
+  .ghlink:hover{border-color:var(--red);color:#eef2f7}
   .brand .sub{font-size:13px;color:var(--dim);margin-top:3px}
+  @media (max-width:1000px){
+    .top{gap:10px;height:auto;min-height:92px;padding:12px 0}
+    .brand{gap:12px;flex-shrink:0}
+    .brand h1{font-size:23px;white-space:nowrap}
+    .brand .ttlrow{gap:8px}
+    .brand .sub{font-size:11.5px}
+    .ghlink{padding:2px 8px;font-size:11px}
+    .statusbar{flex:1 1 0;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:6px;gap:6px}
+    .pill{padding:5px 9px;font-size:11.5px;gap:5px;white-space:nowrap}
+  }
   .statusbar{display:flex;align-items:center;gap:12px}
   .pill{padding:8px 15px;border-radius:999px;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line)}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(46,204,113,.6)}
@@ -180,7 +193,7 @@
   <div class="top">
     <div class="brand">
       <div class="logo">T</div>
-      <div><h1>车机功能中心</h1><div class="sub">Car Tools · 手动自选开关 · 与 AllPlay 共存</div></div>
+      <div><div class="ttlrow"><h1>车机功能中心</h1><a class="ghlink" href="https://github.com/dan3577/tesla-car-tools" target="_blank" rel="noopener" title="开源仓库：https://github.com/dan3577/tesla-car-tools">GitHub 开源 ↗</a></div><div class="sub">Car Tools · 手动自选开关 · 与 AllPlay 共存</div></div>
     </div>
     <div class="statusbar">
       <div class="pill"><span class="dot"></span>AllPlay 稳定版运行中</div>
