@@ -90,27 +90,26 @@
   .statusline{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);margin-top:10px}
   .statusline .dot{width:7px;height:7px}
 
-  /* compact SSH / VNC row at bottom */
+  /* compact maintenance tiles (OTA / SSH / VNC) */
   .sec.compact{margin-bottom:22px}
   .sec.compact .sechead{margin-bottom:10px}
   .sec.compact .sechead h2{font-size:16px}
-  .mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .mini{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px}
-  .mini .row{align-items:center;gap:12px}
-  .mini .cname{font-size:15px;font-weight:650;gap:8px}
-  .mini .sw{width:48px;height:28px}
-  .mini .sw .knob{width:22px;height:22px}
-  .mini .sw.on .knob{transform:translateX(20px)}
-  .mini .sw:active .knob{width:24px}
-  .mini .sw.on:active .knob{transform:translateX(18px)}
-  .mini .meta{margin-top:9px;padding:6px 9px;font-size:11.5px;line-height:1.5}
-  .mini .entry{margin-top:9px;gap:8px}
-  .mini .entry label{font-size:12px}
-  .mini .entry input{width:132px;padding:5px 9px;font-size:12px}
-  .mini .actions{margin-top:9px;gap:7px}
-  .mini .btn.sm{padding:5px 10px;font-size:11.5px;border-radius:7px}
-  .mini .statusline{margin-top:7px;font-size:11px;line-height:1.5}
-  .mini .tag{font-size:10px;padding:2px 7px}
+  .tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tool-card{padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:#15181d;border:1px solid #242a32;border-radius:10px;min-width:0}
+  .tool-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+  .tool-head .n{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .tool-card .d{display:none}
+  .tool-card .sw{width:46px;height:26px}
+  .tool-card .sw .knob{top:3px;left:3px;width:20px;height:20px}
+  .tool-card .sw.on .knob{transform:translateX(20px)}
+  .tool-card .sw:active .knob{width:22px}
+  .tool-card .sw.on:active .knob{transform:translateX(18px)}
+  .tool-body{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .tool-body input{background:#111419;border:1px solid #303743;border-radius:7px;color:var(--tx);padding:5px 9px;font-size:12px;font-family:Consolas,monospace;width:118px;min-width:0;outline:none}
+  .tool-body input:focus{border-color:var(--red)}
+  .btn.xs{padding:5px 10px;font-size:11.5px;border-radius:7px}
+  @media (max-width:900px){.tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:560px){.tool-grid{grid-template-columns:1fr}}
 
   /* bottom bar */
   .dock{position:fixed;bottom:0;left:0;right:0;background:rgba(13,15,18,.96);border-top:1px solid var(--line);backdrop-filter:blur(12px)}
@@ -210,14 +209,6 @@
         <div><div class="n">全向超声波雷达 <span class="cnt">零 .so · 即时生效</span></div><div class="d">原厂车模水平面 10 路真实 USS 方向光束与数字标签，纯视觉 3D 泊车同屏显示；<b>直接跟随原厂 USS 数据：有值即显示、无值自动隐藏</b>，不附加档位/车速门控；仅重启 apviz，不重启 QtCar / AllPlay / 59 点补丁。</div></div>
         <div class="sw"></div>
       </div>
-      <div class="patch-item" data-id="ssh">
-        <div><div class="n">SSH 远程终端 <span class="cnt">2222 · 即时生效</span></div><div class="d">恢复 sshd_tesla 监听 0.0.0.0:2222 并放行 192.168.0.0/24；配置 /home/tesla/.ssh/sshd_tesla.conf · id_ed25519 密钥。</div></div>
-        <div class="sw"></div>
-      </div>
-      <div class="patch-item" data-id="vnc">
-        <div><div class="n">远程桌面 <span class="cnt">5900 · 即时生效</span></div><div class="d">x11vnc-dev 绑定 192.168.0.2:5900，XDamage 增量帧 + 纯 bash MT 触摸注入；访问码在下方「SSH / VNC 访问码」区修改。</div></div>
-        <div class="sw"></div>
-      </div>
       <div class="patch-item" data-id="grok">
         <div><div class="n">Grok 入口 <span class="cnt">3 个 DV · 即时生效</span></div><div class="d">控制启动器里的 Grok 图标可见性（<code>FEATURE_enableGrokForcedOverride</code> / <code>FEATURE_enableGrokEarlyAccess</code> / <code>GUI_featureGrokEnabled</code>），不触碰 .so；语音会话仍受中国区服务端授权限制。插拔 U 盘由 auto_restore.sh 自动恢复。</div></div>
         <div class="sw"></div>
@@ -273,45 +264,28 @@
     </div>
   </div>
 
-  <!-- OTA cleanup -->
-  <div class="sec">
-    <div class="sechead"><h2>OTA 暂存固件清理 <span class="tag warn">不可逆</span></h2><span class="hint">上次 12-27 做法：umount → dmsetup remove → wipefs → blkdiscard</span></div>
-    <div class="card">
-      <div class="row">
-        <div><div class="cname">删除车机暂存 OTA 固件</div><div class="cdesc">清理 B 槽未安装的 OTA 镜像，释放约 3.3G 空间。仅作用于 /dev/nvme0n1p3 (rootfs-b)，不碰当前运行的 rootfs-a 与 /opt/games/usr/*.ssq 游戏缓存。</div></div>
-        <div class="sw" data-id="otaclean"></div>
-      </div>
-      <div class="meta">目标分区：/dev/nvme0n1p3 (PARTLABEL=rootfs-b)<br>上次清理镜像：feature-2026.26.300-fsd-cn-v2-10-4edbc2fc76 (squashfs 3.3G)<br>当前运行：feature-2026.26.200-fsd-cn · bootbank=a</div>
-      <div class="actions"><button class="btn danger" id="btnOtaDelete">执行清理（二次确认）</button><button class="btn" id="btnOtaScan">重新检测</button></div>
-    </div>
-  </div>
-
-  <!-- SSH / VNC access code & status (compact, bottom) -->
+  <!-- OTA / SSH / VNC: compact maintenance tiles (name-only, details in title) -->
   <div class="sec compact">
-    <div class="sechead"><h2>SSH / VNC 访问码与状态 <span class="tag">2222 · 5900</span></h2><span class="hint">开关已置顶至「功能补丁」首栏；此处保留访问码与快捷操作</span></div>
-    <div class="mini-grid">
-      <div class="mini">
-        <div class="row">
-          <div><div class="cname">SSH 远程终端 <span class="tag ok">2222</span></div></div>
-        </div>
-        <div class="meta" id="sshMeta">状态：运行中 · 0.0.0.0:2222 LISTEN<br>配置：/home/tesla/.ssh/sshd_tesla.conf · id_ed25519 密钥 · iptables 放行 192.168.0.0/24</div>
-        <div class="actions"><button class="btn primary sm" id="btnStartSsh">开启 / 恢复 SSH</button><button class="btn sm" id="btnStopSsh">停止 SSH</button></div>
+    <div class="sechead"><h2>维护工具 <span class="tag">OTA · SSH · VNC</span></h2></div>
+    <div class="tool-grid">
+      <div class="tool-card" data-id="otaclean">
+        <div class="tool-head"><div class="n">OTA 暂存固件清理</div><div class="sw"></div></div>
+        <div class="tool-body"><button class="btn danger xs" id="btnOtaDelete">执行清理</button><button class="btn xs" id="btnOtaScan">重新检测</button></div>
+        <div class="d">清理 B 槽未安装的 OTA 镜像，释放约 3.3G 空间。仅作用于 /dev/nvme0n1p3 (rootfs-b)，不碰当前运行的 rootfs-a 与 /opt/games/usr/*.ssq 游戏缓存。目标分区：/dev/nvme0n1p3 (PARTLABEL=rootfs-b)；上次清理镜像：feature-2026.26.300-fsd-cn-v2-10-4edbc2fc76 (squashfs 3.3G)；当前运行：feature-2026.26.200-fsd-cn · bootbank=a。⚠️不可逆：擦除后无法恢复该 OTA 包。</div>
       </div>
-
-      <div class="mini">
-        <div class="row">
-          <div><div class="cname">x11vnc 远程桌面 <span class="tag ok">5900</span></div></div>
-        </div>
-        <div class="meta" id="vncMeta">状态：运行中 · 192.168.0.2:5900 LISTEN<br>RFB 003.008 · XDamage · MT 触摸注入 · 前 8 位密码生效</div>
-        <div class="entry">
-          <label>访问码</label>
-          <input id="vncPass" value="CHANGE_ME_NOW" maxlength="16">
-          <button class="btn sm" id="btnGenPass">生成</button>
-          <button class="btn sm" id="btnCopyPass">复制</button>
-          <button class="btn sm" id="btnSavePass">写入车机</button>
-        </div>
-        <div class="statusline" id="passHint">DES 认证仅前 8 位有效：<code style="font-family:Consolas,monospace;color:#dbe3ee">CHANGE_ME_NOW</code> → 实际密钥 <code style="font-family:Consolas,monospace;color:#6ee7a0">CHANGE_ME</code></div>
-        <div class="actions"><button class="btn primary sm" id="btnStartVnc">开启 / 重启 VNC</button><button class="btn sm" id="btnStopVnc">停止 VNC</button></div>
+      <div class="tool-card" data-id="ssh">
+        <div class="tool-head"><div class="n">SSH 远程终端</div><div class="sw"></div></div>
+        <div class="tool-body"><button class="btn primary xs" id="btnStartSsh">开启 / 恢复</button><button class="btn xs" id="btnStopSsh">停止</button></div>
+        <div class="meta hidden" id="sshMeta"></div>
+        <div class="d">恢复 sshd_tesla 监听 0.0.0.0:2222 并放行 192.168.0.0/24；配置 /home/tesla/.ssh/sshd_tesla.conf · id_ed25519 密钥。状态与配置见上方 SSH 2222 状态灯及悬停提示。</div>
+      </div>
+      <div class="tool-card" data-id="vnc">
+        <div class="tool-head"><div class="n">远程桌面 VNC</div><div class="sw"></div></div>
+        <div class="tool-body"><input id="vncPass" value="CHANGE_ME_NOW" maxlength="16" aria-label="VNC 访问码"><button class="btn xs" id="btnGenPass">生成</button><button class="btn xs" id="btnCopyPass">复制</button><button class="btn xs" id="btnSavePass">写入</button></div>
+        <div class="tool-body"><button class="btn primary xs" id="btnStartVnc">开启 / 重启</button><button class="btn xs" id="btnStopVnc">停止</button></div>
+        <div class="meta hidden" id="vncMeta"></div>
+        <div class="statusline hidden" id="passHint"></div>
+        <div class="d">x11vnc-dev 绑定 192.168.0.2:5900，XDamage 增量帧 + 纯 bash MT 触摸注入；访问码写入 /home/tesla/vnc_bind_lan.sh，DES 认证仅前 8 位有效。</div>
       </div>
     </div>
   </div>
@@ -433,7 +407,7 @@
   var SEL = new Set();          // JS state driven, avoid flaky touch checkboxes
   var lastTap = {};             // 600ms debounce per switch
   // 功能补丁开关：仅显示名称，补齐滑块 knob；完整说明挂到 title 供悬停查看
-  document.querySelectorAll('.patch-item').forEach(function(it){
+  document.querySelectorAll('.patch-item, .tool-card').forEach(function(it){
     var sw = it.querySelector('.sw');
     if(sw && !sw.querySelector('.knob')){
       var k = document.createElement('div'); k.className = 'knob'; sw.appendChild(k);
@@ -699,6 +673,7 @@
     document.getElementById('passHint').innerHTML = 'DES 认证仅前 8 位有效：<code style="font-family:Consolas,monospace;color:#dbe3ee">'+
       (pw||'（空）')+'</code> → 实际密钥 <code style="font-family:Consolas,monospace;color:#6ee7a0">'+eff+
       '</code>；要真正换密码须改前 8 位';
+    document.getElementById('vncPass').title = 'DES 认证仅前 8 位有效：'+(pw||'（空）')+' → 实际密钥：'+eff;
   }
   document.addEventListener('click', function(e){
     var sw = e.target.closest('.sw');

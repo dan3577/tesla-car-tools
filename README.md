@@ -66,7 +66,7 @@
    ```sh
    sh /home/tesla/car-tools-start.sh
    ```
-4. 在车机应用菜单打开 **Car Tools**，首次部署后立即到「SSH / VNC 访问码」页修改默认访问码。
+4. 在车机应用菜单打开 **Car Tools**，首次部署后立即在首页「维护工具」区的 VNC 瓦片中修改默认访问码（点「写入」生效）。
 5. 若使用内网 SSH / VNC，请按实际网络修改 `iptables` 放行网段与 `vnc_bind_lan.sh` 的监听 IP（脚本中的 `192.168.0.x` 仅为示例）。
 
 ## 接口与验证
@@ -118,7 +118,7 @@ A：不会。投射坐标固定在车模水平面（Godot 世界坐标 `Y=0.80`�
 A：检查 `webapp/tesla.cartools/webapp.json` 的 `"allowInDrive"` 必须为 `true`；修改后需复制到 `/run/thirdparty/web-apps/tesla.cartools/webapp.json` 与 `/usr/tesla/UI/assets/web-apps/tesla.cartools/webapp.json`，并 `sv restart qtcar` 让菜单重新读取。
 
 **Q8：VNC 能连上但输入密码总失败？**
-A：x11vnc 的 DES 认证**只取访问码前 8 位**。在「SSH / VNC 访问码」页设置后，脚本会写入 `PASS="${VNC_PASS:-...}"` 并重启 `vnc_bind_lan.sh`；请用前 8 位连接，且不要包含特殊字符。
+A：x11vnc 的 DES 认证**只取访问码前 8 位**。在首页「维护工具」区的 VNC 访问码输入框设置并点「写入」后，脚本会写入 `PASS="${VNC_PASS:-...}"` 并重启 `vnc_bind_lan.sh`；请用前 8 位连接，且不要包含特殊字符。
 
 **Q9：VNC 鼠标能动但触摸无效？**
 A：原厂车机没有标准 uinput 触摸设备，项目使用纯 bash 向 `/dev/input/screenshare-touch` 注入 `Pointer` 事件；执行触摸脚本需使用 `/bin/bash`（`>&9` 在 `sh` 下会报错），并确保 `screenshare-touch` 节点存在且权限正确。
