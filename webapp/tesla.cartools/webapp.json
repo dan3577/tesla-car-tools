@@ -1,0 +1,29 @@
+{
+    "tesla.cartools":
+    {
+        "title": "Car Tools",
+        "url": "http://127.0.0.1:8800/",
+        "allowedUrls": [
+            "^http://127\\.0\\.0\\.1:8800/.*$"
+        ],
+        "platforms": [ "ice", "infoz" ],
+        "regions": [ "CN" ],
+        "useBrowserDeepLink": false,
+        "showLoading": false,
+        "iconImage": "./icon_cartools.png",
+        "buttonImage": "./loading_cartools.png",
+        "showInLauncher": true,
+        "allowInDrive": true,
+        "allowedWithBaseConnectivity": true,
+        "audioChannelName": "cartools",
+        "canMaximizeAppWindow": false,
+        "showAppWindowTopBar": false,
+        "appWindowDefaultOpensToMaximized": false,
+        "verticalOffsetForTopAppWindowBar": 0,
+        "zoom": {
+            "default": 0.0
+        },
+        "appSignalsLoadingFinished": false,
+        "loadingTransitionMsBeforeShow": 0
+    }
+}
