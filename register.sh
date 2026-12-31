@@ -6,6 +6,18 @@
 set -eu
 APP=/home/tesla/car-tools/webapp/tesla.cartools
 TARGET=/usr/tesla/UI/assets/web-apps
+DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+# 图标在仓库中以 *.png.b64 文本保存（便于纯文本渠道分发）；首次运行/缺失时自动解码
+for b in "$DIR"/*.png.b64 "$DIR"/webapp/tesla.cartools/*.png.b64; do
+    [ -f "$b" ] || continue
+    p="${b%.b64}"
+    [ -f "$p" ] && continue
+    if ! base64 -d "$b" > "$p" 2>/dev/null; then
+        echo "[cartools] failed to decode $b (need base64)" >&2
+        exit 1
+    fi
+done
 
 if [ ! -f "$APP/webapp.json" ]; then
     echo "[cartools] missing $APP/webapp.json" >&2

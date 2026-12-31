@@ -7,3 +7,4 @@ __pycache__/
 id_*
 *.pem
 *.key
+*.png

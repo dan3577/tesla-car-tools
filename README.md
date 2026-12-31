@@ -30,12 +30,12 @@
 ├── car-tools-api.sh                  # bash + socat 本地 HTTP API（车机无 python3）
 ├── car-tools-start.sh                # 跨 netns 8800 桥接启动器（Unix socket + socat）
 ├── register.sh                       # 注册 WebApp 图标到应用菜单
-├── app.conf / cartools.png           # 旧版 Qt 入口配置与图标（备用）
+├── app.conf / cartools.png.b64       # 旧版 Qt 入口配置与图标（备用，png 由 register.sh 解码）
 ├── webapp/tesla.cartools/            # Chromium WebApp 描述与图标
 │   ├── config                        # Chromium 实例配置（chromium-nointernet netns）
 │   ├── webapp.json                   # WebApp 元数据（allowInDrive: true）
 │   ├── webappLocData_*.json          # 中英文菜单文案
-│   └── *_cartools.png                # 图标与加载图
+│   └── *_cartools.png.b64            # 图标与加载图（base64 文本，register.sh 首次运行自动解码为 png）
 ├── LICENSE
 └── README.md
 ```
@@ -58,7 +58,7 @@
    scp -r webapp/tesla.cartools root@<车机IP>:/home/tesla/car-tools/webapp/
    scp register.sh root@<车机IP>:/home/tesla/car-tools/
    ```
-2. 注册 WebApp（菜单只在 QtCar 启动时读取，会重启 QtCar 并黑屏约 10 秒，**务必在停车状态执行**）：
+2. 注册 WebApp（脚本会自动把 `*.png.b64` 解码为 png；菜单只在 QtCar 启动时读取，会重启 QtCar 并黑屏约 10 秒，**务必在停车状态执行**）：
    ```sh
    sh /home/tesla/car-tools/register.sh
    ```
