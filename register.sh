@@ -2,7 +2,7 @@
 # 在车机上以 root 执行：把 Car Tools 注册进应用菜单（web-apps 路径，无需 Qt 插件 / ptrace 注入）。
 # 菜单只在 QtCar 启动时读取，因此重启会黑屏约 10 秒；停车状态下操作。
 # 用法：sh register.sh [--no-restart]
-# 前提：car-tools-app/ 已上传到 /home/tesla/car-tools/，且 car-tools-api.py 正在监听 127.0.0.1:8800。
+# 前提：本仓库文件已上传到 /home/tesla/car-tools/，且 car-tools-api.sh 正通过 127.0.0.1:8800 提供 API。
 set -eu
 APP=/home/tesla/car-tools/webapp/tesla.cartools
 TARGET=/usr/tesla/UI/assets/web-apps
