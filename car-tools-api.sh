@@ -7,6 +7,8 @@
 # 前端：/home/tesla/car-tools/index.html
 # 补丁组后端：/home/tesla/apply_realcar_grouped.sh
 
+# socat EXEC 启动时 PATH 可能不含 /sbin（ss 会找不到，导致状态误报 false）
+export PATH="/sbin:/usr/sbin:/usr/bin:/bin:$PATH"
 BASE=/home/tesla
 UI_FILE=$BASE/car-tools/index.html
 STATE_FILE=$BASE/car-tools-state.json
@@ -84,10 +86,10 @@ json_bool(){ [ "$1" = "true" ] && printf 'true' || printf 'false'; }
 
 status_json(){
     local ssh_ok vnc_ok grok_ok allplay_ok qtcar_ok patch_mount pw cur pg p v pjson ussinject_ok
-    ss -lnt 2>/dev/null | grep -q ':2222 ' && ssh_ok=true || ssh_ok=false
-    ss -lnt 2>/dev/null | grep -q ':5900 ' && vnc_ok=true || vnc_ok=false
+    /sbin/ss -lnt 2>/dev/null | grep -q ':2222 ' && ssh_ok=true || ssh_ok=false
+    /sbin/ss -lnt 2>/dev/null | grep -q ':5900 ' && vnc_ok=true || vnc_ok=false
     ussinject_ok=false
-    if grep -q " $USS_ASSET " /proc/mounts 2>/dev/null && ss -lnt 2>/dev/null | grep -q ':18801 '; then
+    if grep -q " $USS_ASSET " /proc/mounts 2>/dev/null && /sbin/ss -lnt 2>/dev/null | grep -q ':18801 '; then
         ussinject_ok=true
     fi
     grok_ok=true
